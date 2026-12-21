@@ -1,0 +1,780 @@
+project: QualiPilot AI
+baseline_date_ist: '2026-12-22'
+purpose: Declarative development dependency plan; interpret with MULTI_AGENT_WORKFLOW.md; not an executable CI workflow.
+specification: docs/IMPLEMENTATION_SPEC.md
+workflow: docs/MULTI_AGENT_WORKFLOW.md
+execution_policy:
+  initial_task: DEV-00
+  max_parallel_tasks: 4
+  coordinator: D-00
+  required_dependency_state: VERIFIED
+  initial_task_state: PLANNED
+  max_transient_retries: 2
+  isolate_worktree_or_exclusive_scope: true
+  shared_file_integrator: D-00
+  independent_review_required: true
+  push_requires_owner_authorization: true
+  release_requires_owner_authorization: true
+  on_failed_gate: BLOCK dependent work; retain evidence; repair/review and retest on integrated commit
+  approval_required:
+  - destructive operations
+  - production or mutating targets
+  - external publication
+  - paid/live provider setup
+  - commercial licensing
+  - material architectural changes
+roles:
+  D-00: Delivery Coordinator
+  D-01: Principal Architect
+  D-02: Backend & Data Engineer
+  D-03: AI & Orchestration Engineer
+  D-04: Browser & MCP Engineer
+  D-05: Automation & Execution Engineer
+  D-06: Frontend Engineer
+  D-07: Quality & Security Engineer
+  D-08: Platform & DevOps Engineer
+  D-09: Quality Intelligence Engineer
+milestone_gates:
+  M0: DEV-06
+  M1: DEV-11
+  M2: DEV-16
+  M3: DEV-22
+  M4: DEV-27
+  M5: DEV-33
+  M6: DEV-36
+tasks:
+- id: DEV-00
+  milestone: M0
+  title: Repository and environment baseline
+  owner: D-00
+  reviewer: D-07
+  depends_on: []
+  requirements: []
+  scope: docs/development status only
+  deliverables: Current main SHA/tree, clean or dirty status, toolchain/network/credential availability, DAG check,
+    blocker list
+  acceptance: Inspect current checkout and instructions; confirm no collisions; validate all manifest IDs, dependencies
+    and agent roles; record actual tool availability
+  gate: false
+- id: DEV-01
+  milestone: M0
+  title: Architecture, contracts and threat model
+  owner: D-01
+  reviewer: D-07
+  depends_on:
+  - DEV-00
+  requirements:
+  - F-02
+  - F-10
+  - F-23
+  - N-01
+  - N-02
+  - N-04
+  - N-05
+  - N-06
+  - N-14
+  scope: docs/adr, contracts; coordinate shared package/build layout
+  deliverables: ADRs for modular monolith, tools, data/auth/provider/worker isolation, initial OpenAPI/JSON/event
+    schemas, threat model and fixture acceptance plan
+  acceptance: Architecture/security reviewer approves boundaries, policies and contract compatibility; record versions
+    based on preflight
+  gate: false
+- id: DEV-02
+  milestone: M0
+  title: Backend skeleton and durable data
+  owner: D-02
+  reviewer: D-07
+  depends_on:
+  - DEV-01
+  requirements:
+  - F-01
+  - F-17
+  - F-25
+  - N-07
+  - N-11
+  scope: backend foundation, persistence and migrations
+  deliverables: Spring Boot backend, Flyway project/run/task/event/case/artifact schema, artifact port, health checks
+  acceptance: Actual compile, clean migration and integration tests with PostgreSQL; artifact checksum and missing-artifact
+    tests
+  gate: false
+- id: DEV-03
+  milestone: M0
+  title: Authorization, target policy and credential boundary
+  owner: D-02
+  reviewer: D-07
+  depends_on:
+  - DEV-02
+  requirements:
+  - F-01
+  - F-23
+  - N-01
+  - N-02
+  - N-03
+  - N-06
+  - N-08
+  - N-14
+  scope: backend identity, project, policy, secrets
+  deliverables: Scoped access, approval policy/audit, target validation, secret references, explicit local fixture
+    exception
+  acceptance: Negative authorization, cross-project ACL, SSRF redirect/DNS policy and secret-redaction tests pass
+  gate: false
+- id: DEV-04
+  milestone: M0
+  title: Frontend foundation and original design system
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-01
+  requirements:
+  - F-22
+  - N-12
+  scope: frontend application shell and typed client
+  deliverables: React/TS responsive shell, themes, routing, error/empty/loading states, typed API client contracts
+  acceptance: Typecheck, frontend tests, keyboard and responsive checks; no dummy results
+  gate: false
+- id: DEV-05
+  milestone: M0
+  title: Local infrastructure, CI and original demo fixture
+  owner: D-08
+  reviewer: D-07
+  depends_on:
+  - DEV-01
+  requirements:
+  - F-09
+  - N-05
+  - N-09
+  - N-10
+  - N-13
+  scope: infra, fixtures/demo, .github/workflows
+  deliverables: Compose baseline, reproducible original UI/API fixture with success/failure flows, CI build/test/security
+    skeleton
+  acceptance: Demo fixture boots and deterministic assertions pass; clean CI run or exact CI blocker; no credentials
+    in source
+  gate: false
+- id: DEV-06
+  milestone: M0
+  title: Foundation integration and M0 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-02
+  - DEV-03
+  - DEV-04
+  - DEV-05
+  requirements:
+  - F-01
+  - F-22
+  - F-23
+  - F-25
+  - N-01
+  - N-02
+  - N-03
+  - N-07
+  - N-08
+  - N-10
+  - N-12
+  scope: review and integration checks; repairs assigned to owners
+  deliverables: M0 evidence report and verified integration commit
+  acceptance: Clean local boot/build, DB migration, fixture, UI shell, scoped negative tests and required CI checks
+    pass
+  gate: true
+- id: DEV-07
+  milestone: M1
+  title: Unified provider gateway and first live adapter
+  owner: D-03
+  reviewer: D-07
+  depends_on:
+  - DEV-06
+  requirements:
+  - F-03
+  - N-03
+  - N-04
+  - N-09
+  - N-13
+  scope: backend llm provider ports and adapters
+  deliverables: OpenAI-compatible adapter, capability flags, model config, validation, typed output, usage/error
+    normalization
+  acceptance: Contract tests with explicit doubles pass; opt-in real smoke when approved credential available; live
+    capability not verified until real smoke
+  gate: false
+- id: DEV-08
+  milestone: M1
+  title: Runtime agent interfaces, planner and durable scheduler
+  owner: D-03
+  reviewer: D-07
+  depends_on:
+  - DEV-07
+  requirements:
+  - F-02
+  - F-10
+  - F-11
+  - N-06
+  - N-09
+  - N-14
+  scope: backend orchestration, runtime agent registry, durable job service
+  deliverables: Typed graph, dynamic selections, persisted transitions, queue/lease/heartbeat, retries/cancel/restart,
+    approval
+  acceptance: Cycle/invalid plan denial, parallel ready tasks, lease recovery, idempotency and cancel/retry tests;
+    no mutation auto-retry
+  gate: false
+- id: DEV-09
+  milestone: M1
+  title: Run REST/SSE and artifact delivery
+  owner: D-02
+  reviewer: D-07
+  depends_on:
+  - DEV-08
+  requirements:
+  - F-10
+  - F-11
+  - F-25
+  - N-01
+  - N-07
+  - N-14
+  scope: backend run API, SSE and artifact endpoints
+  deliverables: Run actions, event transaction/replay, policy-scoped approvals and downloads
+  acceptance: API contract, authorization, Last-Event-ID replay, duplicates, cancellation and integrity integration
+    checks
+  gate: false
+- id: DEV-10
+  milestone: M1
+  title: Workspace, settings and agent monitor
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-07
+  - DEV-09
+  requirements:
+  - F-02
+  - F-03
+  - F-10
+  - F-11
+  - F-22
+  - N-12
+  scope: frontend workspace/provider settings/monitor
+  deliverables: Run submit, provider diagnostic, plan graph, approvals, SSE logs, cancel/history and evidence UI
+  acceptance: Browser E2E against actual backend with reconnect/approval/cancel and error paths; no mock results
+    in runtime
+  gate: false
+- id: DEV-11
+  milestone: M1
+  title: Runtime core M1 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-07
+  - DEV-08
+  - DEV-09
+  - DEV-10
+  requirements:
+  - F-02
+  - F-03
+  - F-10
+  - F-11
+  - N-04
+  - N-06
+  - N-09
+  - N-14
+  scope: integration and AI contract review
+  deliverables: M1 evidence and provider live status
+  acceptance: Planner/scheduler/approval replay/restart/negative tests pass; provider contract pass; record unverified
+    live credentials as blocker to actual AI demo
+  gate: true
+- id: DEV-12
+  milestone: M2
+  title: Authorized browser discovery and evidence
+  owner: D-04
+  reviewer: D-07
+  depends_on:
+  - DEV-11
+  requirements:
+  - F-06
+  - N-02
+  - N-04
+  - N-05
+  - N-07
+  scope: workers/playwright discovery, backend discovery interface
+  deliverables: Allowlisted discovery worker, bounded page graph, DOM/accessibility observations and screenshot
+    refs
+  acceptance: Real browser run against original fixture; deny forbidden redirects/subresources, capture verified
+    evidence, bounded crawl
+  gate: false
+- id: DEV-13
+  milestone: M2
+  title: Requirement, document and OpenAPI analysis
+  owner: D-09
+  reviewer: D-07
+  depends_on:
+  - DEV-11
+  requirements:
+  - F-05
+  - F-17
+  - N-04
+  - N-07
+  scope: backend requirement/document intake and analysis agent
+  deliverables: Validated upload, source anchors, structured requirements and explicit ambiguities, normalized API
+    metadata
+  acceptance: Fixture document/OpenAPI parse, invalid file/archives and prompt-injection tests; source anchor checks
+  gate: false
+- id: DEV-14
+  milestone: M2
+  title: Risk-based strategy, cases, data and traceability
+  owner: D-09
+  reviewer: D-07
+  depends_on:
+  - DEV-12
+  - DEV-13
+  requirements:
+  - F-07
+  - F-17
+  - F-18
+  scope: backend strategy, testcase and testdata modules
+  deliverables: Test architect/design/data agents, versioned cases, seeded data, trace graph
+  acceptance: Schema/oracle validity, requirement link integrity, risk weighting, seed reproducibility and no personal
+    data
+  gate: false
+- id: DEV-15
+  milestone: M2
+  title: Test repository and discovery views
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-14
+  requirements:
+  - F-17
+  - F-22
+  - N-12
+  scope: frontend test repository, discovery evidence, case review
+  deliverables: Search/filter, case revisions, traceability, source/evidence links, honest empty states
+  acceptance: UI tests for inventory/review/filter and accessible links; backend contract integration
+  gate: false
+- id: DEV-16
+  milestone: M2
+  title: Intelligence M2 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-12
+  - DEV-13
+  - DEV-14
+  - DEV-15
+  requirements:
+  - F-05
+  - F-06
+  - F-07
+  - F-17
+  - F-18
+  - N-04
+  scope: integration review and fixture evaluation
+  deliverables: Discovery→case evidence and traceability report
+  acceptance: Real local discovery, schema-valid strategy/cases, trace matrix and source anchors; actual LLM proof
+    required for live AI claim
+  gate: true
+- id: DEV-17
+  milestone: M3
+  title: UI and API automation generation adapters
+  owner: D-05
+  reviewer: D-07
+  depends_on:
+  - DEV-16
+  requirements:
+  - F-08
+  - F-17
+  - N-04
+  - N-05
+  - N-06
+  scope: backend automation generation, workers framework adapters
+  deliverables: Playwright UI and API code generation, compile/validate, script revisions, review and export
+  acceptance: Generate and validate real fixture scripts; reject malicious imports/network targets or weakened assertions
+  gate: false
+- id: DEV-18
+  milestone: M3
+  title: Runner isolation and operational boundaries
+  owner: D-08
+  reviewer: D-07
+  depends_on:
+  - DEV-16
+  requirements:
+  - F-09
+  - N-02
+  - N-05
+  - N-09
+  - N-13
+  scope: infra/runner sandbox and deployment
+  deliverables: Non-root isolated worker job execution, target-only egress, limits, artifact scratch, shutdown/cleanup
+  acceptance: Containment, deny host secret/socket access, resource timeout, unauthorized egress and cancellation
+    tests
+  gate: false
+- id: DEV-19
+  milestone: M3
+  title: Real test execution and evidence adapter
+  owner: D-05
+  reviewer: D-07
+  depends_on:
+  - DEV-17
+  - DEV-18
+  requirements:
+  - F-09
+  - F-10
+  - F-25
+  - N-05
+  - N-07
+  - N-13
+  scope: backend execution, workers execution and result parsing
+  deliverables: Playwright and chosen API adapter, actual native results and artifacts, separate case/job outcomes
+  acceptance: Run success and intentional failure on fixture; native parser, worker crash and cancellation; failed
+    case remains failed
+  gate: false
+- id: DEV-20
+  milestone: M3
+  title: Defect investigation, quality metrics and report
+  owner: D-09
+  reviewer: D-07
+  depends_on:
+  - DEV-19
+  requirements:
+  - F-15
+  - F-17
+  - F-21
+  - N-07
+  - N-14
+  scope: backend defect, quality and reporting
+  deliverables: Evidence-linked hypotheses, metric formulas, readiness states and report download
+  acceptance: Missing data, critical failures, blocked/skipped and missing evidence correctly represented; no fabricated
+    refs
+  gate: false
+- id: DEV-21
+  milestone: M3
+  title: Automation Studio, execution centre and dashboards
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-19
+  - DEV-20
+  requirements:
+  - F-08
+  - F-09
+  - F-21
+  - F-22
+  - N-12
+  scope: frontend automation/execution/defect/dashboard/reports
+  deliverables: Script review and export, real progress, result drilldown, failure evidence and quality report
+  acceptance: Real backend E2E from run submission through report; accessibility and large log chunks
+  gate: false
+- id: DEV-22
+  milestone: M3
+  title: Executable MVP M3 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-17
+  - DEV-18
+  - DEV-19
+  - DEV-20
+  - DEV-21
+  requirements:
+  - F-01
+  - F-02
+  - F-03
+  - F-05
+  - F-06
+  - F-07
+  - F-08
+  - F-09
+  - F-10
+  - F-11
+  - F-15
+  - F-17
+  - F-21
+  - F-22
+  - F-23
+  - F-25
+  - N-01
+  - N-02
+  - N-04
+  - N-05
+  - N-06
+  - N-07
+  scope: independent integration, security and AI fixture review
+  deliverables: Reproducible URL→discover→cases→generate→execute→report demo evidence
+  acceptance: Full real demo with approved LLM and authorized original fixture, actual passing/failing UI/API evidence;
+    cancellation/restart/policy checks; blocked if essential credential/evidence missing
+  gate: true
+- id: DEV-23
+  milestone: M4
+  title: MCP and vision integration plus visual baselines
+  owner: D-04
+  reviewer: D-07
+  depends_on:
+  - DEV-22
+  requirements:
+  - F-12
+  - F-13
+  - F-26
+  - N-02
+  - N-03
+  - N-04
+  - N-06
+  scope: backend tool broker and vision, worker visual evidence adapter
+  deliverables: MCP registry/transport/tools, capability checks, sanitized vision results and visual baseline diffs
+  acceptance: Tool allow/deny tests, injected tool content ignored, actual fixture screenshot and deterministic
+    visual diff; vision credentials opt-in
+  gate: false
+- id: DEV-24
+  milestone: M4
+  title: Self-healing and regression intelligence
+  owner: D-09
+  reviewer: D-07
+  depends_on:
+  - DEV-22
+  requirements:
+  - F-14
+  - F-16
+  - F-18
+  - N-06
+  - N-14
+  scope: backend healing/regression agents and testdata expansion
+  deliverables: Locator-only repair proposals/approval, unchanged-oracle rerun, diff-to-test impact and conservative
+    fallback
+  acceptance: Fixture known locator change and ambiguous match; reject wrong target/changed oracle, verified repair
+    evidence; unmapped diff fallback
+  gate: false
+- id: DEV-25
+  milestone: M4
+  title: Agent evaluation harness and metrics
+  owner: D-03
+  reviewer: D-07
+  depends_on:
+  - DEV-23
+  - DEV-24
+  requirements:
+  - F-28
+  - N-04
+  - N-13
+  scope: fixtures/eval, backend agent evaluation
+  deliverables: Reviewed original datasets, structural and semantic scores, evidence refs, healing accuracy and
+    usage
+  acceptance: Run deterministic fixture evaluations; measure live models only with explicit consent, no fabricated
+    evidence or unauthorized actions, >=30 fixture inputs targeted
+  gate: false
+- id: DEV-26
+  milestone: M4
+  title: Advanced intelligence UX
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-23
+  - DEV-24
+  requirements:
+  - F-12
+  - F-13
+  - F-14
+  - F-16
+  - F-22
+  - F-26
+  - N-12
+  scope: frontend MCP settings, vision evidence, healing/regression views
+  deliverables: Scoped tool config, evidence/confidence, repair approval, impact reasons and visual comparison
+  acceptance: End-to-end review/deny flows, honest unknowns and accessible evidence comparison
+  gate: false
+- id: DEV-27
+  milestone: M4
+  title: Advanced intelligence M4 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-23
+  - DEV-24
+  - DEV-25
+  - DEV-26
+  requirements:
+  - F-12
+  - F-13
+  - F-14
+  - F-16
+  - F-26
+  - F-28
+  - N-04
+  - N-06
+  scope: independent evaluation and security review
+  deliverables: M4 evaluation report, evidence and limitations
+  acceptance: MCP security checks, healing correctness, conservative impact, vision/diff capability status and measured
+    AI evaluation; required live capabilities verified or gate blocked
+  gate: true
+- id: DEV-28
+  milestone: M5
+  title: Provider portability matrix
+  owner: D-03
+  reviewer: D-07
+  depends_on:
+  - DEV-27
+  requirements:
+  - F-04
+  - N-03
+  - N-09
+  - N-13
+  scope: backend llm provider adapters
+  deliverables: Azure/OpenAI/Anthropic/Gemini/Groq/local adapters, capability/error/vision matrix
+  acceptance: Adapter contract tests for each; approved live smoke per advertised supported capability or mark unverified
+    and do not advertise live readiness
+  gate: false
+- id: DEV-29
+  milestone: M5
+  title: Existing framework and additional automation adapters
+  owner: D-05
+  reviewer: D-07
+  depends_on:
+  - DEV-27
+  requirements:
+  - F-19
+  - F-24
+  - N-05
+  - N-06
+  scope: workers/java-runner, backend framework/import modules
+  deliverables: Selenium, REST Assured, TestNG, JUnit and Cucumber adapters; approved import/diff workflow
+  acceptance: Compile and execute actual original fixture for each advertised adapter; malicious import and no overwrite
+    tests
+  gate: false
+- id: DEV-30
+  milestone: M5
+  title: GitHub and CI/CD integration
+  owner: D-08
+  reviewer: D-07
+  depends_on:
+  - DEV-27
+  requirements:
+  - F-20
+  - N-03
+  - N-06
+  - N-10
+  - N-14
+  scope: backend integration port, infra and CI changes coordinated
+  deliverables: Scoped Git integration, CI trigger/report status, approval for external writes, docs
+  acceptance: Contract tests and approved sandbox Git/CI integration; no external write without authorization
+  gate: false
+- id: DEV-31
+  milestone: M5
+  title: Enterprise report exports and traceability
+  owner: D-09
+  reviewer: D-07
+  depends_on:
+  - DEV-27
+  requirements:
+  - F-21
+  - F-27
+  - N-07
+  - N-14
+  scope: backend reporting exports
+  deliverables: JSON/HTML/JUnit XML (PDF only if approved), provenance, access checks and safe redaction
+  acceptance: Validate output counts and refs against actual runs; sanitize HTML, download ACL and integrity
+  gate: false
+- id: DEV-32
+  milestone: M5
+  title: Provider, framework and integration UI
+  owner: D-06
+  reviewer: D-07
+  depends_on:
+  - DEV-28
+  - DEV-29
+  - DEV-30
+  - DEV-31
+  requirements:
+  - F-04
+  - F-19
+  - F-20
+  - F-22
+  - F-24
+  - F-27
+  scope: frontend settings/import/report and integration views
+  deliverables: Capability matrix, framework import/review, authorized integration settings and exports
+  acceptance: Actual backend E2E, unsupported capabilities explicitly shown, no key echo, publication approval
+  gate: false
+- id: DEV-33
+  milestone: M5
+  title: Enterprise expansion M5 gate
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-28
+  - DEV-29
+  - DEV-30
+  - DEV-31
+  - DEV-32
+  requirements:
+  - F-04
+  - F-19
+  - F-20
+  - F-24
+  - F-27
+  - N-03
+  - N-06
+  - N-10
+  scope: integration matrix and review
+  deliverables: M5 compatibility and integration evidence
+  acceptance: Required framework fixture runs and matrix pass, provider/CI live status accurate; unavailable required
+    capability blocks gate or approved scope reduction
+  gate: true
+- id: DEV-34
+  milestone: M6
+  title: Performance, resiliency and operations hardening
+  owner: D-08
+  reviewer: D-07
+  depends_on:
+  - DEV-33
+  requirements:
+  - N-09
+  - N-10
+  - N-11
+  - N-13
+  scope: infra, CI and backend observability coordinated
+  deliverables: Load tests, latency/resource results, health, logs, backup/restore, deployment and recovery runbooks
+  acceptance: Measure proposed budgets with stated environment; worker/server recovery and restore drill; report
+    targets missed
+  gate: false
+- id: DEV-35
+  milestone: M6
+  title: Security, accessibility and regression hardening
+  owner: D-07
+  reviewer: D-01
+  depends_on:
+  - DEV-33
+  requirements:
+  - N-01
+  - N-02
+  - N-03
+  - N-04
+  - N-05
+  - N-06
+  - N-07
+  - N-08
+  - N-10
+  - N-12
+  - N-14
+  - F-28
+  scope: test/security/eval review; defects assigned to module owners
+  deliverables: Threat model reassessment, negative tests, dependency/secret scans, AI eval/regression/accessibility
+    reports
+  acceptance: All mandatory security and data integrity gates pass; no unresolved critical risk; exact build/test
+    results
+  gate: false
+- id: DEV-36
+  milestone: M6
+  title: Production readiness and owner release decision
+  owner: D-00
+  reviewer: D-07
+  depends_on:
+  - DEV-34
+  - DEV-35
+  requirements:
+  - F-21
+  - F-23
+  - F-25
+  - N-10
+  - N-11
+  - N-14
+  scope: docs/release and integrated release candidate
+  deliverables: Clean checkout docs, architecture, demos, actual test/eval evidence, limits/risks, SBOM, operational
+    checklist and owner decision
+  acceptance: Independent full integration rerun, artifact integrity, approved security/ops gates, owner approval
+    for release; do not publish automatically
+  gate: true
